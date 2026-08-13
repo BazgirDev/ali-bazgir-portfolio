@@ -3,13 +3,13 @@ import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-
 import { CrowdCanvas } from '@/components/ui/skiper39'
 import './App.css'
 
-type IconName = 'arrow' | 'book' | 'code' | 'github' | 'linkedin' | 'mail'
+type IconName = 'arrow' | 'book' | 'code' | 'github' | 'linkedin' | 'mail' | 'profile' | 'projects' | 'activity' | 'contact'
 
 const navItems = [
-  { label: 'About me', path: '/about' },
-  { label: 'My projects', path: '/projects' },
-  { label: 'Right now', path: '/now' },
-  { label: 'Contact me', path: '/contact' },
+  { label: 'About me', path: '/about', icon: 'profile' as const },
+  { label: 'My projects', path: '/projects', icon: 'projects' as const },
+  { label: 'Right now', path: '/now', icon: 'activity' as const },
+  { label: 'Contact me', path: '/contact', icon: 'contact' as const },
 ]
 
 const icons: Record<IconName, ReactNode> = {
@@ -19,6 +19,10 @@ const icons: Record<IconName, ReactNode> = {
   github: <path d="M12 2.6a9.4 9.4 0 0 0-3 18.3c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 0 1.6 1 1.6 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.4-2.3-.3-4.7-1.1-4.7-4.7 0-1 .4-1.9 1-2.6-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 4.9 0c1.8-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.6.7 1 1.6 1 2.6 0 3.6-2.4 4.4-4.7 4.7.4.3.7 1 .7 2v2.6c0 .3.2.6.7.5A9.4 9.4 0 0 0 12 2.6Z" />,
   linkedin: <><path d="M5.2 9.2V19M5.2 5v.1" /><path d="M10 19v-5.3c0-2.4 1.4-4 3.7-4s3.8 1.6 3.8 4V19M10 9.2V19" /></>,
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>,
+  profile: <><circle cx="12" cy="8" r="3.25" /><path d="M5.5 20c.4-4 2.55-6 6.5-6s6.1 2 6.5 6" /></>,
+  projects: <><rect x="3" y="4" width="8" height="7" rx="1.5" /><rect x="13" y="4" width="8" height="7" rx="1.5" /><rect x="3" y="13" width="8" height="7" rx="1.5" /><path d="M17 14v5m-2.5-2.5h5" /></>,
+  activity: <><path d="M3 12h4l2.1-5 4.2 10 2.2-5H21" /><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" /></>,
+  contact: <><path d="M7 5.5h10A2.5 2.5 0 0 1 19.5 8v6A2.5 2.5 0 0 1 17 16.5h-5l-4 3v-3H7A2.5 2.5 0 0 1 4.5 14V8A2.5 2.5 0 0 1 7 5.5Z" /><path d="M8 10h8m-8 3h5" /></>,
 }
 
 function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
@@ -53,7 +57,7 @@ function Menu() {
     <nav className="menu-panel" id="primary-navigation" aria-hidden={!open}>
       <span className="menu-caption">Navigate</span>
       {navItems.map((item, index) => <NavLink key={item.path} to={item.path} tabIndex={open ? 0 : -1} style={{ '--item-index': index } as CSSProperties}>
-        <span>{String(index + 1).padStart(2, '0')}</span>{item.label}<Icon name="arrow" size={18} />
+        <span className="menu-item-icon"><Icon name={item.icon} size={20} /></span><span className="menu-item-copy"><small>{String(index + 1).padStart(2, '0')}</small>{item.label}</span><Icon name="arrow" size={18} />
       </NavLink>)}
     </nav>
   </div>
@@ -73,7 +77,6 @@ function HomePage() {
     <div className="hero-copy delayed-reveal">
       <p className="eyebrow">Junior frontend designer and developer</p>
       <h1>Why should you hire me among all these frontend developers<span className="question-mark" aria-label="question mark">?</span></h1>
-      <p className="hero-note">I learn by building, solve what I do not know, and turn ideas into working products.</p>
     </div>
     <div className="crowd-stage" aria-label="Animated crowd illustration"><CrowdCanvas src="/images/peeps/all-peeps.png" rows={15} cols={7} /><div className="crowd-fade" /></div>
     <div className="home-footer delayed-reveal"><span>Based in Iran</span><Link to="/about">Start with my story<Icon name="arrow" size={18} /></Link></div>
@@ -95,7 +98,7 @@ function AboutPage() {
   return <section className="content-page about-page">
     <PageHeading index="01" eyebrow="About me" title="My path into development" intro="I came to programming because I like creating applications. Curiosity started the path; building real things keeps me on it." />
     <div className="timeline">{timeline.map((item, index) => <article className="timeline-item clay-card" key={item.title}><div className="timeline-marker"><span>{String(index + 1).padStart(2, '0')}</span></div><div><p className="card-label">{item.period}</p><h2>{item.title}</h2><p>{item.body}</p></div></article>)}</div>
-    <blockquote className="philosophy"><span className="quote-mark">“</span><p>I would rather jump into the water and learn to swim than stay on the shore with theory and tiny exercises.</p></blockquote>
+    <blockquote className="philosophy"><span className="quote-mark">“</span><div><strong>I learn by building.</strong><p>I would rather jump into the water and learn to swim than stay on the shore with theory and tiny exercises. I solve what I do not know and turn ideas into working products.</p></div></blockquote>
   </section>
 }
 
@@ -103,17 +106,17 @@ function ProjectsPage() {
   return <section className="content-page projects-page">
     <PageHeading index="02" eyebrow="Selected work" title="Projects that taught me to own the outcome" intro="The work I value most begins with an unclear problem and ends with something real people can use." />
     <div className="project-list">
-      <Project index="01" title="Alef Academy Bots" duration="2 months" summary="An end-to-end information service delivered through Telegram and Bale, an Iranian messenger." what="I owned the entire project: gathering and organizing the source data, defining the bot flows, implementing both messenger bots, and preparing them for actual use." how="I turned scattered information into structured responses, connected each platform through its bot API, and kept the interaction simple enough for users to find answers quickly." tags={['Data gathering', 'Telegram API', 'Bale API', 'Bot UX']} />
-      <Project dark index="02" title="KeeshMaaT" duration="In progress · 2+ months" summary="A long-held product idea that became my reason to learn an entirely new backend world by building inside it." what="I am shaping the product from the original concept through its data model, services, APIs, caching, containers, and the interface that connects it all." how="I began without prior experience in relational databases, Docker, APIs, ORMs, Go, or Redis. I jumped in, mapped each unknown to a real product need, and learned it while making the system work." tags={['Go', 'RDBMS', 'Docker', 'ORM', 'Redis', 'API design']} />
+      <Project index="01" title="Academy Alef" duration="2 months" summary="An educational bot platform for Iranian students, built independently from the first dataset to two deployed messaging services." what="I gathered and structured the educational data, designed every conversation flow, wrote the complete Python codebase, and delivered Telegram and Bale bots. Students can estimate Konkur rank and educational score, calculate weighted GPA, analyze subject percentages, and evaluate mock-exam results." how="I translated educational rules and datasets into structured calculation algorithms, then connected them to simple bot interfaces. The Telegram service runs as a cloud background worker, while Bale uses its messaging API; deployment configuration keeps every credential securely in environment variables." tags={['Python', 'Telegram', 'Bale', 'Data algorithms', 'Cloud deployment']} href="https://github.com/BazgirDev/rank-bot" />
+      <Project dark index="02" title="KeeshMaaT" duration="In progress · 2+ months" summary="A full-stack online chess platform where competitive play, training, analysis, and player progress live in one responsive experience." what="I am building passwordless accounts, rated matchmaking, friend challenges, Bullet, Blitz and Rapid games, reconnection, profiles, ratings, achievements, puzzles, tournaments, spectating, game history, and Stockfish-powered post-game analysis." how="I designed a server-authoritative Go backend that validates moves, clocks, results, and rating changes over WebSockets. React, TypeScript, and Vite power the PWA; PostgreSQL stores durable data, Redis coordinates live state, and Docker with NGINX provides a consistent deployment environment." tags={['React', 'TypeScript', 'Go', 'WebSockets', 'PostgreSQL', 'Redis', 'Stockfish', 'Docker']} href="https://github.com/BazgirDev/KeeshMaaT-showcase" />
     </div>
   </section>
 }
 
-function Project({ index, title, duration, summary, what, how, tags, dark = false }: { index: string; title: string; duration: string; summary: string; what: string; how: string; tags: string[]; dark?: boolean }) {
+function Project({ index, title, duration, summary, what, how, tags, href, dark = false }: { index: string; title: string; duration: string; summary: string; what: string; how: string; tags: string[]; href: string; dark?: boolean }) {
   return <article className={`project-card clay-card ${dark ? 'project-card-dark' : ''}`}>
     <div className="project-topline"><span className="project-index">{index}</span><span className="duration">{duration}</span></div><h2>{title}</h2><p className="project-summary">{summary}</p>
     <div className="project-columns"><div><h3>What I did</h3><p>{what}</p></div><div><h3>How I did it</h3><p>{how}</p></div></div>
-    <div className="tag-row">{tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+    <div className="project-footer"><div className="tag-row">{tags.map((tag) => <span key={tag}>{tag}</span>)}</div><a className="project-link" href={href} target="_blank" rel="noreferrer"><Icon name="github" size={20} />View on GitHub<Icon name="arrow" size={18} /></a></div>
   </article>
 }
 
