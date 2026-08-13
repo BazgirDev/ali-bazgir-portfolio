@@ -14,10 +14,20 @@ A black-and-white claymorphism portfolio for Ali Bazgir, a junior frontend desig
 
 ```bash
 pnpm install
-pnpm dev
+pnpm start
 ```
 
-Create a production build with `pnpm build`.
+Open the local address printed in the terminal, normally `http://127.0.0.1:5173/`.
+The homepage intentionally waits three seconds before revealing the main text and menu.
+
+Do not open `index.html` directly: this is a Vite application and must be served by the development or preview server.
+
+Create and test a production build with:
+
+```bash
+pnpm build
+pnpm preview
+```
 
 ## Component attribution
 
