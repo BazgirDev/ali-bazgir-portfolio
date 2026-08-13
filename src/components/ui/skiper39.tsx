@@ -167,10 +167,3 @@ const Skiper39 = () => (
 )
 
 export { CrowdCanvas, Skiper39 }
-
-/**
- * Skiper 39 Canvas_Landing_004 — React + Canvas
- * Inspired by https://codepen.io/zadvorsky/pen/xxwbBQV
- * Illustration by https://www.openpeeps.com/
- * Component by Skiper UI, https://skiper-ui.com/v1/skiper39
- */
