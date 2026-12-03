@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { CrowdCanvas } from '@/components/ui/skiper39'
-import '@fontsource-variable/vazirmatn'
+import '@fontsource-variable/noto-sans-arabic'
 import { persianBooks, persianProjects, persianRoadmap } from './persian'
+import { TechnologyList } from './TechnologyList'
 import './App.css'
 
 const PersianContext = createContext(false)
@@ -108,19 +109,50 @@ const timeline = [
   { period: 'Now', title: 'Next.js and system design', body: 'I’m practicing API design, data modeling, authentication, and how to organize services and handle failures.' },
 ]
 
+const missions = [
+  { tools: ['Java', 'C'], task: ['See where I started with programming fundamentals.', 'ببینید یادگیری مبانی برنامه‌نویسی را از کجا شروع کردم.'] },
+  { tools: ['JavaScript', 'React', 'Next.js'], task: ['See how I moved from browser code to web apps.', 'مسیر من را از کدنویسی در مرورگر تا ساخت وب‌اپ دنبال کنید.'] },
+  { tools: ['Python', 'Telegram'], task: ['See how my first bot received updates.', 'ببینید اولین رباتم چطور پیام‌ها را دریافت می‌کرد.'] },
+  { tools: ['Next.js', 'Node.js', 'JavaScript', 'Vercel'], task: ['See how I handled requests with serverless functions.', 'ببینید چطور درخواست‌ها را با توابع سرورلس پردازش کردم.'] },
+  { tools: ['Next.js', 'PostgreSQL', 'API design'], task: ['See what I’m practicing in system design.', 'با موضوعاتی که در طراحی سیستم تمرین می‌کنم آشنا شوید.'] },
+] as const
+
 function AboutPage() {
   const t = useText()
   const [active, setActive] = useState(0)
+  const [completed, setCompleted] = useState(0)
   const step = timeline[active]
+  const mission = missions[active]
+  const finishMission = () => {
+    setCompleted(count => Math.max(count, active + 1))
+    if (active < timeline.length - 1) setActive(active + 1)
+  }
+
   return <section className="content-page about-page compact-page">
     <PageHeading index="01" eyebrow={t("About me", "دربارهٔ من")} title={t("My development roadmap", "مسیر یادگیری من")} intro={t("Junior developer focused on backend systems, APIs, and serverless projects.", "توسعه‌دهندهٔ جونیور با تمرکز بر بک‌اند، طراحی API و پروژه‌های سرورلس.")} />
-    <div className="roadmap-tabs" role="group" aria-label={t("Roadmap stages", "مرحله‌های مسیر یادگیری")}>
-      {timeline.map((item, index) => <button key={item.period} type="button" className="clay-button" aria-pressed={active === index} aria-controls="roadmap-detail" onClick={() => setActive(index)}><Icon name={(['code', 'projects', 'contact', 'activity', 'book'] as const)[index]} size={20} />{t(item.period, persianRoadmap[index][0])}</button>)}
-    </div>
-    <article id="roadmap-detail" className="roadmap-detail clay-card" aria-live="polite">
-      <div key={active}><h2>{t(step.title, persianRoadmap[active][1])}</h2><p>{t(step.body, persianRoadmap[active][2])}</p></div>
+    <ol className="mission-map" aria-label={t("Learning missions", "ایستگاه‌های یادگیری")}>
+      {timeline.map((item, index) => <li key={item.period}>
+        <button type="button" className="mission-node clay-button" aria-pressed={active === index} aria-controls="roadmap-detail" disabled={index > completed} onClick={() => setActive(index)}>
+          {index < completed ? <span aria-hidden="true">✓</span> : <Icon name={(['code', 'projects', 'contact', 'activity', 'book'] as const)[index]} size={20} />}
+          <span>{t(item.period, persianRoadmap[index][0])}</span>
+        </button>
+      </li>)}
+    </ol>
+    <article id="roadmap-detail" className="roadmap-detail clay-card">
+      <div key={active} aria-live="polite">
+        <p className="card-label">{t(mission.task[0], mission.task[1])}</p>
+        <h2>{t(step.title, persianRoadmap[active][1])}</h2><p>{t(step.body, persianRoadmap[active][2])}</p>
+        <TechnologyList names={mission.tools} />
+      </div>
+      {active < completed && active === timeline.length - 1
+        ? <p role="status">{t("You’ve reached the end of the map.", "به پایان مسیر رسیدید.")}</p>
+        : <button type="button" className="mission-action" onClick={finishMission}>
+          {active < completed ? t("Next mission", "مرحلهٔ بعد") : active === timeline.length - 1 ? t("Finish roadmap", "پایان مسیر") : t("Complete mission and continue", "تکمیل مرحله و ادامه")}
+          <Icon name="arrow" size={16} />
+        </button>}
     </article>
-    <p className="compact-note">{t("Backend stack: Node.js, Python, Next.js API routes, and PostgreSQL.", "ابزارهای بک‌اند: نود جی‌اس، پایتون، مسیرهای API در نکست و پستگرس.")}</p>
+    <p className="compact-note">{t("Backend stack", "ابزارهای بک‌اند")}</p>
+    <TechnologyList names={['Node.js', 'Python', 'Next.js', 'PostgreSQL']} />
   </section>
 }
 
@@ -147,21 +179,21 @@ function ProjectsPage() {
         tags={['Next.js', 'React', 'Neon', 'Telegram API', 'RTL']} href="https://botorder.ir" website />
       <Project dark index="04" title="KeeshMaaT" duration="In progress · 2+ months" summary="A full-stack online chess platform where competitive play, training, analysis, and player progress live in one responsive experience." what="I am building passwordless accounts, rated matchmaking, friend challenges, Bullet, Blitz and Rapid games, reconnection, profiles, ratings, achievements, puzzles, tournaments, spectating, game history, and Stockfish-powered post-game analysis." how="I designed a server-authoritative Go backend that validates moves, clocks, results, and rating changes over WebSockets. React, TypeScript, and Vite power the PWA; PostgreSQL stores durable data, Redis coordinates live state, and Docker with NGINX provides a consistent deployment environment." tags={['React', 'TypeScript', 'Go', 'WebSockets', 'PostgreSQL', 'Redis', 'Stockfish', 'Docker']} href="https://github.com/BazgirDev/KeeshMaaT-showcase" />
     </div>
-    <figure className="serverless-flow clay-card">
-      <figcaption>{t("Serverless request flow", "مسیر درخواست سرورلس")}</figcaption>
-      <ol aria-label={t("Serverless request steps", "مرحله‌های درخواست سرورلس")}>
-        {['Browser or Telegram', 'Next.js route or webhook', 'Node.js function (JavaScript)', 'PostgreSQL / Neon'].map((step, index) => <li key={step}>{index > 0 && <Icon name="arrow" size={18} />}{t(step, ["مرورگر یا تلگرام", "مسیر نکست یا وب‌هوک", "تابع نود جی‌اس", "پستگرس / نئون"][index])}</li>)}
-      </ol>
-    </figure>
   </section>
 }
 
 function Project({ index, title, duration, summary, what, how, tags, href, dark = false, gallery = false, website = false }: { index: string; title: string; duration: string; summary: string; what: string; how: string; tags: string[]; href?: string; dark?: boolean; gallery?: boolean; website?: boolean }) {
   const t = useText()
   const [label, description, contribution, implementation] = persianProjects[Number(index) - 1]
-  return <article className={`project-card clay-card ${dark ? 'project-card-dark' : ''}`}>
-    <div className="project-topline"><Icon name="projects" size={20} /><span className="duration">{t(duration, label)}</span></div><h2>{title}</h2><p className="project-summary">{t(summary, description)}</p>
-    <details className="project-details"><summary><Icon name="code" size={17} />{t("Project details", "جزئیات پروژه")}</summary>
+  return <details className={`project-card project-box clay-card ${dark ? 'project-card-dark' : ''}`}>
+    <summary className="project-box-trigger">
+      <span className="project-stamp" aria-hidden="true">{index === "04" ? "♞" : <Icon name={index === "01" ? "book" : index === "02" ? "contact" : "projects"} size={27} />}</span>
+      <span className="project-box-name"><span className="duration">{t(duration, label)}</span><strong>{title}</strong></span>
+      <Icon name="arrow" size={18} />
+    </summary>
+    <div className="project-box-content">
+    <p className="project-summary">{t(summary, description)}</p>
+    <TechnologyList names={tags} />
     {gallery && <div className="project-gallery">
       {[
         { file: 'home', title: 'Home', alt: 'Vajeh home screen in Persian' },
@@ -175,13 +207,13 @@ function Project({ index, title, duration, summary, what, how, tags, href, dark 
       </figure>)}
     </div>}
     <div className="project-columns"><div><h3>{t("What I did", "چه ساختم")}</h3><p>{t(what, contribution)}</p></div><div><h3>{t("How I did it", "روش پیاده‌سازی")}</h3><p>{t(how, implementation)}</p></div></div>
-    <div className="project-footer"><div className="tag-row">{tags.map((tag) => <span key={tag}>{tag}</span>)}</div>{href && <a className="project-link" href={href} target="_blank" rel="noreferrer"><Icon name={website ? "code" : "github"} size={20} />{website ? t("Visit BotOrder.ir", "بازدید از بات‌اوردر") : t("View on GitHub", "دیدن در گیت‌هاب")}<Icon name="arrow" size={18} /></a>}</div>
-    </details>
-  </article>
+    <div className="project-footer">{href && <a className="project-link" href={href} target="_blank" rel="noreferrer"><Icon name={website ? "code" : "github"} size={20} />{website ? t("Visit BotOrder.ir", "بازدید از بات‌اوردر") : t("View on GitHub", "دیدن در گیت‌هاب")}<Icon name="arrow" size={18} /></a>}</div>
+    </div>
+  </details>
 }
 
 const books = [
-  { title: 'Seriously Good Software', author: 'Marco Faella', status: 'Reading', href: 'https://www.manning.com/books/seriously-good-software' },
+  { title: 'Computer Architecture', author: 'Charles Fox', status: 'On my shelf', href: 'https://nostarch.com/computerarchitecture' },
   { title: 'Algorithmic Thinking', author: 'Daniel Zingaro', status: '60% read', progress: 60, href: 'https://nostarch.com/algorithmic-thinking-2nd-edition/' },
   { title: 'Building Applications with AI Agents', author: 'Michael Albada · O’Reilly', status: 'Reading', href: 'https://www.oreilly.com/library/view/building-applications-with/9781098176495/' },
   { title: 'Fundamentals of Software Engineering', author: 'Nathaniel Schutta and Dan Vega · O’Reilly', status: 'Reading', href: 'https://www.oreilly.com/library/view/fundamentals-of-software/9781098143220/' },
@@ -197,7 +229,7 @@ function Book({ book }: { book: (typeof books)[number] }) {
         <Icon name="book" size={25} />
         <h2>{t(book.title, title)}</h2>
         <span className="book-author">{t(book.author, author)}</span>
-        <span className="book-kicker">{t(book.status, book.progress ? "۶۰٪ خوانده شده" : "در حال مطالعه")}</span>
+        <span className="book-kicker">{t(book.status, book.progress ? "۶۰٪ خوانده شده" : book.status === "On my shelf" ? "در کتابخانه" : "در حال مطالعه")}</span>
         {book.progress !== undefined && <progress max={100} value={book.progress} aria-label={t(`${book.title} reading progress`, "پیشرفت مطالعه")} />}
       </div>
     </a>
