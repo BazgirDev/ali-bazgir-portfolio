@@ -2,8 +2,10 @@ import { createContext, useContext, useEffect, useRef, useState, type CSSPropert
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { CrowdCanvas } from '@/components/ui/skiper39'
 import '@fontsource-variable/noto-sans-arabic'
-import { persianBooks, persianProjects, persianRoadmap } from './persian'
+import { persianBooks, persianProjects } from './persian'
 import { TechnologyList } from './TechnologyList'
+import { Roadmap } from './Roadmap'
+import { careerStages } from './careerStages'
 import './App.css'
 
 const PersianContext = createContext(false)
@@ -101,58 +103,13 @@ function PageHeading({ index, eyebrow, title, intro }: { index: string; eyebrow:
   return <div className="page-heading"><span className="page-number">{index}</span><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="page-intro">{intro}</p></div></div>
 }
 
-const timeline = [
-  { period: 'Foundation', title: 'Java and C', body: 'I started with Java and C to learn programming fundamentals, algorithms, and object-oriented design.' },
-  { period: 'Web', title: 'JavaScript, React, and Next.js', body: 'I moved from JavaScript to React interfaces, then used Next.js to learn how pages and server routes fit together.' },
-  { period: 'First bot', title: 'Python and Telegram', body: 'I built a small Telegram bot in Python that received updates through long polling.' },
-  { period: 'Serverless projects', title: 'Next.js and Node.js', body: 'I used JavaScript and Node.js for webhook handlers and Next.js for web apps and API routes, with serverless functions handling requests.' },
-  { period: 'Now', title: 'Next.js and system design', body: 'I’m practicing API design, data modeling, authentication, and how to organize services and handle failures.' },
-]
-
-const missions = [
-  { tools: ['Java', 'C'], task: ['See where I started with programming fundamentals.', 'ببینید یادگیری مبانی برنامه‌نویسی را از کجا شروع کردم.'] },
-  { tools: ['JavaScript', 'React', 'Next.js'], task: ['See how I moved from browser code to web apps.', 'مسیر من را از کدنویسی در مرورگر تا ساخت وب‌اپ دنبال کنید.'] },
-  { tools: ['Python', 'Telegram'], task: ['See how my first bot received updates.', 'ببینید اولین رباتم چطور پیام‌ها را دریافت می‌کرد.'] },
-  { tools: ['Next.js', 'Node.js', 'JavaScript', 'Vercel'], task: ['See how I handled requests with serverless functions.', 'ببینید چطور درخواست‌ها را با توابع سرورلس پردازش کردم.'] },
-  { tools: ['Next.js', 'PostgreSQL', 'API design'], task: ['See what I’m practicing in system design.', 'با موضوعاتی که در طراحی سیستم تمرین می‌کنم آشنا شوید.'] },
-] as const
-
 function AboutPage() {
   const t = useText()
-  const [active, setActive] = useState(0)
-  const [completed, setCompleted] = useState(0)
-  const step = timeline[active]
-  const mission = missions[active]
-  const finishMission = () => {
-    setCompleted(count => Math.max(count, active + 1))
-    if (active < timeline.length - 1) setActive(active + 1)
-  }
-
+  const fa = useContext(PersianContext)
   return <section className="content-page about-page compact-page">
-    <PageHeading index="01" eyebrow={t("About me", "دربارهٔ من")} title={t("My development roadmap", "مسیر یادگیری من")} intro={t("Junior developer focused on backend systems, APIs, and serverless projects.", "توسعه‌دهندهٔ جونیور با تمرکز بر بک‌اند، طراحی API و پروژه‌های سرورلس.")} />
-    <ol className="mission-map" aria-label={t("Learning missions", "ایستگاه‌های یادگیری")}>
-      {timeline.map((item, index) => <li key={item.period}>
-        <button type="button" className="mission-node clay-button" aria-pressed={active === index} aria-controls="roadmap-detail" disabled={index > completed} onClick={() => setActive(index)}>
-          {index < completed ? <span aria-hidden="true">✓</span> : <Icon name={(['code', 'projects', 'contact', 'activity', 'book'] as const)[index]} size={20} />}
-          <span>{t(item.period, persianRoadmap[index][0])}</span>
-        </button>
-      </li>)}
-    </ol>
-    <article id="roadmap-detail" className="roadmap-detail clay-card">
-      <div key={active} aria-live="polite">
-        <p className="card-label">{t(mission.task[0], mission.task[1])}</p>
-        <h2>{t(step.title, persianRoadmap[active][1])}</h2><p>{t(step.body, persianRoadmap[active][2])}</p>
-        <TechnologyList names={mission.tools} />
-      </div>
-      {active < completed && active === timeline.length - 1
-        ? <p role="status">{t("You’ve reached the end of the map.", "به پایان مسیر رسیدید.")}</p>
-        : <button type="button" className="mission-action" onClick={finishMission}>
-          {active < completed ? t("Next mission", "مرحلهٔ بعد") : active === timeline.length - 1 ? t("Finish roadmap", "پایان مسیر") : t("Complete mission and continue", "تکمیل مرحله و ادامه")}
-          <Icon name="arrow" size={16} />
-        </button>}
-    </article>
-    <p className="compact-note">{t("Backend stack", "ابزارهای بک‌اند")}</p>
-    <TechnologyList names={['Node.js', 'Python', 'Next.js', 'PostgreSQL']} />
+    <PageHeading index="01" eyebrow={t("About me", "دربارهٔ من")} title={t("My development roadmap", "مسیر یادگیری من")}
+      intro={t("I’m a computer engineering student interested in backend systems and where physics meets computing.", "دانشجوی مهندسی کامپیوترم و به سیستم‌های بک‌اند و نقطهٔ تلاقی فیزیک و مهندسی کامپیوتر علاقه دارم.")} />
+    <Roadmap stages={careerStages} language={fa ? 'fa' : 'en'} />
   </section>
 }
 
@@ -185,8 +142,14 @@ function ProjectsPage() {
 function Project({ index, title, duration, summary, what, how, tags, href, dark = false, gallery = false, website = false }: { index: string; title: string; duration: string; summary: string; what: string; how: string; tags: string[]; href?: string; dark?: boolean; gallery?: boolean; website?: boolean }) {
   const t = useText()
   const dialog = useRef<HTMLDialogElement>(null)
+  const { hash } = useLocation()
+  const projectId = `project-${index}`
+
+  useEffect(() => {
+    if (hash === `#${projectId}` && dialog.current && !dialog.current.open) dialog.current.showModal()
+  }, [hash, projectId])
   const [label, description, contribution, implementation] = persianProjects[Number(index) - 1]
-  return <article className={`project-card project-box clay-card ${dark ? 'project-card-dark' : ''}`}>
+  return <article id={projectId} className={`project-card project-box clay-card ${dark ? 'project-card-dark' : ''}`}>
     <button type="button" className="project-box-trigger" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
       <span className="project-stamp" aria-hidden="true">{index === "04" ? "♞" : <Icon name={index === "01" ? "book" : index === "02" ? "contact" : "projects"} size={27} />}</span>
       <span className="project-box-name"><span className="duration">{t(duration, label)}</span><strong>{title}</strong></span>
