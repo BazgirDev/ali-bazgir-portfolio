@@ -1,7 +1,16 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { CrowdCanvas } from '@/components/ui/skiper39'
+import '@fontsource-variable/vazirmatn'
+import { persianBooks, persianProjects, persianRoadmap } from './persian'
 import './App.css'
+
+const PersianContext = createContext(false)
+
+function useText() {
+  const fa = useContext(PersianContext)
+  return (en: string, persian: string) => fa ? persian : en
+}
 
 type IconName = 'arrow' | 'book' | 'code' | 'github' | 'linkedin' | 'mail' | 'profile' | 'projects' | 'activity' | 'contact'
 
@@ -30,13 +39,15 @@ function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
 }
 
 function Brand() {
-  return <Link className="brand" to="/" aria-label="Ali Bazgir, home">
+  const t = useText()
+  return <Link className="brand" to="/" aria-label={t("Ali Bazgir, home", "علی بازگیر، خانه")}>
     <svg viewBox="0 0 54 54" aria-hidden="true"><rect x="2" y="2" width="50" height="50" rx="17" /><path d="M16 36 25.5 15h3L38 36h-5l-2-5H23l-2 5Zm9-10h4l-2-5.5Z" /></svg>
-    <span>Ali Bazgir</span>
+    <span>{t("Ali Bazgir", "علی بازگیر")}</span>
   </Link>
 }
 
 function Menu() {
+  const t = useText()
   const [open, setOpen] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
@@ -50,36 +61,38 @@ function Menu() {
     return () => { window.removeEventListener('keydown', escape); window.removeEventListener('pointerdown', outside) }
   }, [])
 
-  return <div className={`menu-wrap delayed-reveal ${open ? 'is-open' : ''}`} ref={panelRef}>
-    <button className="menu-button clay-button" type="button" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} aria-controls="primary-navigation" onClick={() => setOpen((value) => !value)}>
+  return <div className={`menu-wrap ${location.pathname === "/" ? "delayed-reveal" : "menu-ready"} ${open ? 'is-open' : ''}`} ref={panelRef}>
+    <button className="menu-button clay-button" type="button" aria-label={open ? t("Close navigation", "بستن منو") : t("Open navigation", "باز کردن منو")} aria-expanded={open} aria-controls="primary-navigation" onClick={() => setOpen((value) => !value)}>
       <svg viewBox="0 0 32 32" aria-hidden="true"><path className="menu-line line-one" d="M7 10h18" /><path className="menu-line line-two" d="M7 16h18" /><path className="menu-line line-three" d="M7 22h18" /></svg>
     </button>
     <nav className="menu-panel" id="primary-navigation" aria-hidden={!open}>
-      <span className="menu-caption">Navigate</span>
+      <span className="menu-caption">{t("Navigate", "صفحه‌ها")}</span>
       {navItems.map((item, index) => <NavLink key={item.path} to={item.path} tabIndex={open ? 0 : -1} style={{ '--item-index': index } as CSSProperties}>
-        <span className="menu-item-icon"><Icon name={item.icon} size={20} /></span><span className="menu-item-copy"><small>{String(index + 1).padStart(2, '0')}</small>{item.label}</span><Icon name="arrow" size={18} />
+        <span className="menu-item-icon"><Icon name={item.icon} size={20} /></span><span className="menu-item-copy"><small>{String(index + 1).padStart(2, '0')}</small>{t(item.label, ["دربارهٔ من", "پروژه‌ها", "در حال یادگیری", "ارتباط"][index])}</span><Icon name="arrow" size={18} />
       </NavLink>)}
     </nav>
   </div>
 }
 
-function Shell({ children }: { children: ReactNode }) {
+function Shell({ children, toggleLanguage }: { children: ReactNode; toggleLanguage: () => void }) {
+  const fa = useContext(PersianContext)
   const location = useLocation()
   return <div className="site-shell">
-    <header className="site-header"><Brand /><Menu /></header>
+    <header className="site-header"><Brand /><div className="header-controls"><button type="button" className="language-toggle clay-button" lang={fa ? "en" : "fa"} onClick={toggleLanguage} aria-label={fa ? "Switch to English" : "تغییر زبان به فارسی"}>{fa ? "English" : "فارسی"}</button><Menu /></div></header>
     <div className="site-grid" aria-hidden="true" />
     <main key={location.pathname} className="page-enter">{children}</main>
   </div>
 }
 
 function HomePage() {
+  const t = useText()
   return <section className="home-page">
     <div className="hero-copy delayed-reveal">
-      <p className="eyebrow">Junior developer</p>
-      <h1>What’s my difference with these other developers<span className="question-mark" aria-label="question mark">?</span></h1>
+      <p className="eyebrow">{t("Junior developer", "توسعه‌دهندهٔ جونیور")}</p>
+      <h1>{t("What’s my difference with these other developers", "چه فرقی با این توسعه‌دهنده‌ها دارم")}<span className="question-mark" aria-label={t("question mark", "علامت سؤال")}>{t("?", "؟")}</span></h1>
     </div>
-    <div className="crowd-stage" aria-label="Animated crowd illustration"><CrowdCanvas src="/images/peeps/all-peeps.png" rows={15} cols={7} /><div className="crowd-fade" /></div>
-    <div className="home-footer delayed-reveal"><span>Based in Iran</span><Link to="/projects">Explore my projects<Icon name="arrow" size={18} /></Link></div>
+    <div className="crowd-stage" aria-label={t("Animated crowd illustration", "تصویر متحرک جمعیت")}><CrowdCanvas src="/images/peeps/all-peeps.png" rows={15} cols={7} /><div className="crowd-fade" /></div>
+    <div className="home-footer delayed-reveal"><span>{t("Based in Iran", "ایران")}</span><Link to="/projects">{t("Explore my projects", "دیدن پروژه‌ها")}<Icon name="arrow" size={18} /></Link></div>
   </section>
 }
 
@@ -96,21 +109,25 @@ const timeline = [
 ]
 
 function AboutPage() {
-  return <section className="content-page about-page">
-    <PageHeading index="01" eyebrow="About me" title="My path into development" intro="I’m a junior developer with a backend focus. My project stack includes Node.js, Python, Next.js API routes, PostgreSQL, and serverless functions. I also work with JavaScript and React when a project needs an interface." />
-    <ol className="timeline roadmap" aria-label="My development roadmap">
-      {timeline.map((item, index) => <li className="timeline-item clay-card" key={item.title} style={{ '--step': index } as CSSProperties}>
-        <div className="timeline-marker" aria-hidden="true"><span>{String(index + 1).padStart(2, '0')}</span></div>
-        <div><p className="card-label">{item.period}</p><h2>{item.title}</h2><p>{item.body}</p></div>
-      </li>)}
-    </ol>
-    <blockquote className="philosophy"><span className="quote-mark">“</span><div><strong>I learn by building.</strong><p>I would rather jump into the water and learn to swim than stay on the shore with theory and tiny exercises. I solve what I do not know and turn ideas into working products.</p></div></blockquote>
+  const t = useText()
+  const [active, setActive] = useState(0)
+  const step = timeline[active]
+  return <section className="content-page about-page compact-page">
+    <PageHeading index="01" eyebrow={t("About me", "دربارهٔ من")} title={t("My development roadmap", "مسیر یادگیری من")} intro={t("Junior developer focused on backend systems, APIs, and serverless projects.", "توسعه‌دهندهٔ جونیور با تمرکز بر بک‌اند، طراحی API و پروژه‌های سرورلس.")} />
+    <div className="roadmap-tabs" role="group" aria-label={t("Roadmap stages", "مرحله‌های مسیر یادگیری")}>
+      {timeline.map((item, index) => <button key={item.period} type="button" className="clay-button" aria-pressed={active === index} aria-controls="roadmap-detail" onClick={() => setActive(index)}><Icon name={(['code', 'projects', 'contact', 'activity', 'book'] as const)[index]} size={20} />{t(item.period, persianRoadmap[index][0])}</button>)}
+    </div>
+    <article id="roadmap-detail" className="roadmap-detail clay-card" aria-live="polite">
+      <div key={active}><h2>{t(step.title, persianRoadmap[active][1])}</h2><p>{t(step.body, persianRoadmap[active][2])}</p></div>
+    </article>
+    <p className="compact-note">{t("Backend stack: Node.js, Python, Next.js API routes, and PostgreSQL.", "ابزارهای بک‌اند: نود جی‌اس، پایتون، مسیرهای API در نکست و پستگرس.")}</p>
   </section>
 }
 
 function ProjectsPage() {
-  return <section className="content-page projects-page">
-    <PageHeading index="02" eyebrow="Selected work" title="Projects that taught me to own the outcome" intro="The work I value most begins with an unclear problem and ends with something real people can use." />
+  const t = useText()
+  return <section className="content-page projects-page compact-page">
+    <PageHeading index="02" eyebrow={t("Selected work", "نمونه‌کارها")} title={t("Projects", "پروژه‌ها")} intro={t("Web apps, Telegram bots, and tools I’ve built.", "وب‌اپ‌ها، ربات‌های تلگرام و ابزارهایی که ساخته‌ام.")} />
     <div className="project-list">
       <Project index="01" title="Vajeh / واژه" duration="Playable MVP"
         summary="A Persian word guessing game built around a right-to-left interface, short puzzles, and offline practice."
@@ -131,32 +148,35 @@ function ProjectsPage() {
       <Project dark index="04" title="KeeshMaaT" duration="In progress · 2+ months" summary="A full-stack online chess platform where competitive play, training, analysis, and player progress live in one responsive experience." what="I am building passwordless accounts, rated matchmaking, friend challenges, Bullet, Blitz and Rapid games, reconnection, profiles, ratings, achievements, puzzles, tournaments, spectating, game history, and Stockfish-powered post-game analysis." how="I designed a server-authoritative Go backend that validates moves, clocks, results, and rating changes over WebSockets. React, TypeScript, and Vite power the PWA; PostgreSQL stores durable data, Redis coordinates live state, and Docker with NGINX provides a consistent deployment environment." tags={['React', 'TypeScript', 'Go', 'WebSockets', 'PostgreSQL', 'Redis', 'Stockfish', 'Docker']} href="https://github.com/BazgirDev/KeeshMaaT-showcase" />
     </div>
     <figure className="serverless-flow clay-card">
-      <figcaption>Serverless request flow</figcaption>
-      <ol aria-label="How a serverless request moves through my projects">
-        {['Browser or Telegram', 'Next.js route or webhook', 'Node.js function (JavaScript)', 'PostgreSQL / Neon'].map((step, index) => <li key={step}>{index > 0 && <Icon name="arrow" size={18} />}{step}</li>)}
+      <figcaption>{t("Serverless request flow", "مسیر درخواست سرورلس")}</figcaption>
+      <ol aria-label={t("Serverless request steps", "مرحله‌های درخواست سرورلس")}>
+        {['Browser or Telegram', 'Next.js route or webhook', 'Node.js function (JavaScript)', 'PostgreSQL / Neon'].map((step, index) => <li key={step}>{index > 0 && <Icon name="arrow" size={18} />}{t(step, ["مرورگر یا تلگرام", "مسیر نکست یا وب‌هوک", "تابع نود جی‌اس", "پستگرس / نئون"][index])}</li>)}
       </ol>
-      <p>For example, BotOrder stores form submissions in Neon, and Academy Alef receives Telegram updates through a webhook.</p>
     </figure>
   </section>
 }
 
 function Project({ index, title, duration, summary, what, how, tags, href, dark = false, gallery = false, website = false }: { index: string; title: string; duration: string; summary: string; what: string; how: string; tags: string[]; href?: string; dark?: boolean; gallery?: boolean; website?: boolean }) {
+  const t = useText()
+  const [label, description, contribution, implementation] = persianProjects[Number(index) - 1]
   return <article className={`project-card clay-card ${dark ? 'project-card-dark' : ''}`}>
-    <div className="project-topline"><span className="project-index">{index}</span><span className="duration">{duration}</span></div><h2>{title}</h2><p className="project-summary">{summary}</p>
+    <div className="project-topline"><Icon name="projects" size={20} /><span className="duration">{t(duration, label)}</span></div><h2>{title}</h2><p className="project-summary">{t(summary, description)}</p>
+    <details className="project-details"><summary><Icon name="code" size={17} />{t("Project details", "جزئیات پروژه")}</summary>
     {gallery && <div className="project-gallery">
       {[
         { file: 'home', title: 'Home', alt: 'Vajeh home screen in Persian' },
         { file: 'setup', title: 'Puzzle setup', alt: 'Category and difficulty options in Vajeh' },
         { file: 'puzzle', title: 'Puzzle in play', alt: 'Vajeh puzzle board and Persian keyboard' },
       ].map(({ file, title, alt }) => <figure key={file}>
-        <a href={`/projects/vajeh/${file}.png`} target="_blank" rel="noreferrer" aria-label={`Open Vajeh screenshot: ${title}`}>
-          <img src={`/projects/vajeh/${file}.png`} alt={alt} width="430" height="900" loading="lazy" />
+        <a href={`/projects/vajeh/${file}.png`} target="_blank" rel="noreferrer" aria-label={t(`Open Vajeh screenshot: ${title}`, "باز کردن تصویر واژه")}>
+          <img src={`/projects/vajeh/${file}.png`} alt={t(alt, "تصویر محیط بازی واژه")} width="430" height="900" loading="lazy" />
         </a>
-        <figcaption>{title}</figcaption>
+        <figcaption>{t(title, ({ home: "خانه", setup: "تنظیم بازی", puzzle: "محیط بازی" })[file as "home" | "setup" | "puzzle"])}</figcaption>
       </figure>)}
     </div>}
-    <div className="project-columns"><div><h3>What I did</h3><p>{what}</p></div><div><h3>How I did it</h3><p>{how}</p></div></div>
-    <div className="project-footer"><div className="tag-row">{tags.map((tag) => <span key={tag}>{tag}</span>)}</div>{href && <a className="project-link" href={href} target="_blank" rel="noreferrer"><Icon name={website ? "code" : "github"} size={20} />{website ? "Visit BotOrder.ir" : "View on GitHub"}<Icon name="arrow" size={18} /></a>}</div>
+    <div className="project-columns"><div><h3>{t("What I did", "چه ساختم")}</h3><p>{t(what, contribution)}</p></div><div><h3>{t("How I did it", "روش پیاده‌سازی")}</h3><p>{t(how, implementation)}</p></div></div>
+    <div className="project-footer"><div className="tag-row">{tags.map((tag) => <span key={tag}>{tag}</span>)}</div>{href && <a className="project-link" href={href} target="_blank" rel="noreferrer"><Icon name={website ? "code" : "github"} size={20} />{website ? t("Visit BotOrder.ir", "بازدید از بات‌اوردر") : t("View on GitHub", "دیدن در گیت‌هاب")}<Icon name="arrow" size={18} /></a>}</div>
+    </details>
   </article>
 }
 
@@ -168,29 +188,30 @@ const books = [
 ]
 
 function Book({ book }: { book: (typeof books)[number] }) {
+  const t = useText()
+  const [title, author] = persianBooks[books.indexOf(book)]
   return <article className="book-group">
-    <a className="book-cover" href={book.href} target="_blank" rel="noreferrer" aria-label={`Read about ${book.title} on the publisher’s site`}>
+    <a className="book-cover" href={book.href} target="_blank" rel="noreferrer" aria-label={t(`Read about ${book.title} on the publisher’s site`, `دیدن اطلاعات کتاب ${title}`)}>
       <div className="book-spine" aria-hidden="true" />
       <div className="book-face">
         <Icon name="book" size={25} />
-        <h2>{book.title}</h2>
-        <span className="book-author">{book.author}</span>
-        <span className="book-kicker">{book.status}</span>
-        {book.progress !== undefined && <progress max={100} value={book.progress} aria-label={`${book.title} reading progress`} />}
+        <h2>{t(book.title, title)}</h2>
+        <span className="book-author">{t(book.author, author)}</span>
+        <span className="book-kicker">{t(book.status, book.progress ? "۶۰٪ خوانده شده" : "در حال مطالعه")}</span>
+        {book.progress !== undefined && <progress max={100} value={book.progress} aria-label={t(`${book.title} reading progress`, "پیشرفت مطالعه")} />}
       </div>
     </a>
   </article>
 }
 
 function NowPage() {
-  return <section className="content-page now-page">
-    <PageHeading index="03" eyebrow="Right now" title="What I’m reading and learning" intro="I’m reading about algorithms, software engineering, and AI agents while practicing system design in Next.js." />
-    <div className="bookshelf" aria-label="Reading library">
-      {[books.slice(0, 2), books.slice(2)].map((row) => <div className="shelf-row" key={row[0].title}>
-        {row.map((book) => <Book book={book} key={book.title} />)}
-      </div>)}
+  const t = useText()
+  return <section className="content-page now-page compact-page">
+    <PageHeading index="03" eyebrow={t("Right now", "این روزها")} title={t("Reading and learning", "مطالعه و یادگیری")} intro={t("My bookshelf and what I’m practicing in system design.", "کتاب‌هایی که می‌خوانم و موضوعاتی که در طراحی سیستم تمرین می‌کنم.")} />
+    <div className="bookshelf" aria-label={t("Reading library", "کتابخانه")}>
+      <div className="shelf-row">{books.map((book) => <Book book={book} key={book.title} />)}</div>
     </div>
-    <div className="learning-card clay-card"><div className="learning-icon"><Icon name="code" size={30} /></div><div><p className="card-label">Learning now</p><h2>Next.js and system design</h2><p>I’m practicing how to design APIs, model data, handle authentication, and plan for failures.</p></div><div className="learning-tags"><span>Next.js</span><span>API design</span><span>Data modeling</span></div></div>
+    <div className="learning-card clay-card"><div className="learning-icon"><Icon name="code" size={30} /></div><div><p className="card-label">{t("Learning now", "در حال یادگیری")}</p><h2>{t("Next.js and system design", "نکست و طراحی سیستم")}</h2><p>{t("API design, data modeling, authentication, and failure handling.", "طراحی API، مدل‌سازی داده، احراز هویت و مدیریت خطا.")}</p></div><div className="learning-tags"><span>Next.js</span><span>API design</span><span>Data modeling</span></div></div>
   </section>
 }
 
@@ -201,19 +222,27 @@ const contacts = [
 ]
 
 function ContactPage() {
-  return <section className="content-page contact-page">
-    <PageHeading index="04" eyebrow="Contact me" title="Let’s build something useful" intro="I am looking for a team where I can contribute, learn quickly, and take responsibility for real product work." />
-    <div className="contact-grid">{contacts.map((contact) => <a className="contact-card clay-card" href={contact.href} target={contact.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" key={contact.label}><div className="contact-icon"><Icon name={contact.icon} size={28} /></div><div><span>{contact.label}</span><h2>{contact.value}</h2></div><Icon name="arrow" size={22} /></a>)}</div>
-    <div className="availability"><span className="status-dot" /><p>Available for junior developer opportunities and collaborative product work.</p></div>
+  const t = useText()
+  return <section className="content-page contact-page compact-page">
+    <PageHeading index="04" eyebrow={t("Contact me", "تماس با من")} title={t("Get in touch", "در ارتباط باشیم")} intro={t("I’m open to junior developer opportunities and collaborative projects.", "برای فرصت‌های توسعه‌دهندگی جونیور و همکاری در پروژه‌ها آماده‌ام.")} />
+    <div className="contact-grid">{contacts.map((contact, index) => <a className="contact-card clay-card" href={contact.href} target={contact.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" key={contact.label}><div className="contact-icon"><Icon name={contact.icon} size={28} /></div><div><span>{t(contact.label, ["گیت‌هاب", "لینکدین", "ایمیل"][index])}</span><h2><bdi>{t(contact.value, index === 1 ? "علی بازگیر" : contact.value)}</bdi></h2></div><Icon name="arrow" size={22} /></a>)}</div>
   </section>
 }
 
 function NotFoundPage() {
-  return <section className="not-found"><p className="eyebrow">404</p><h1>This page has not been built yet.</h1><Link className="clay-button back-button" to="/">Return home <Icon name="arrow" size={18} /></Link></section>
+  const t = useText()
+  return <section className="not-found"><p className="eyebrow">404</p><h1>{t("This page has not been built yet.", "این صفحه پیدا نشد.")}</h1><Link className="clay-button back-button" to="/">{t("Return home", "بازگشت به خانه")} <Icon name="arrow" size={18} /></Link></section>
 }
 
 function App() {
-  return <BrowserRouter><Shell><Routes><Route path="/" element={<HomePage />} /><Route path="/about" element={<AboutPage />} /><Route path="/projects" element={<ProjectsPage />} /><Route path="/now" element={<NowPage />} /><Route path="/contact" element={<ContactPage />} /><Route path="*" element={<NotFoundPage />} /></Routes></Shell></BrowserRouter>
+  const [fa, setFa] = useState(() => localStorage.getItem('portfolio-language') === 'fa')
+  useEffect(() => {
+    document.documentElement.lang = fa ? 'fa' : 'en'
+    document.documentElement.dir = fa ? 'rtl' : 'ltr'
+    document.title = fa ? 'علی بازگیر — توسعه‌دهندهٔ جونیور' : 'Ali Bazgir — Junior Developer'
+    localStorage.setItem('portfolio-language', fa ? 'fa' : 'en')
+  }, [fa])
+  return <PersianContext.Provider value={fa}><BrowserRouter><Shell toggleLanguage={() => setFa(value => !value)}><Routes><Route path="/" element={<HomePage />} /><Route path="/about" element={<AboutPage />} /><Route path="/projects" element={<ProjectsPage />} /><Route path="/now" element={<NowPage />} /><Route path="/contact" element={<ContactPage />} /><Route path="*" element={<NotFoundPage />} /></Routes></Shell></BrowserRouter></PersianContext.Provider>
 }
 
 export default App
