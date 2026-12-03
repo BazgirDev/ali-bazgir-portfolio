@@ -67,19 +67,19 @@ function Shell({ children }: { children: ReactNode }) {
   const location = useLocation()
   return <div className="site-shell">
     <header className="site-header"><Brand /><Menu /></header>
+    <div className="site-grid" aria-hidden="true" />
     <main key={location.pathname} className="page-enter">{children}</main>
   </div>
 }
 
 function HomePage() {
   return <section className="home-page">
-    <div className="home-grid" aria-hidden="true" />
     <div className="hero-copy delayed-reveal">
       <p className="eyebrow">Junior frontend designer and developer</p>
       <h1>Why should you hire me among all these frontend developers<span className="question-mark" aria-label="question mark">?</span></h1>
     </div>
     <div className="crowd-stage" aria-label="Animated crowd illustration"><CrowdCanvas src="/images/peeps/all-peeps.png" rows={15} cols={7} /><div className="crowd-fade" /></div>
-    <div className="home-footer delayed-reveal"><span>Based in Iran</span><Link to="/about">Start with my story<Icon name="arrow" size={18} /></Link></div>
+    <div className="home-footer delayed-reveal"><span>Based in Iran</span><Link to="/projects">Explore my projects<Icon name="arrow" size={18} /></Link></div>
   </section>
 }
 
@@ -106,17 +106,44 @@ function ProjectsPage() {
   return <section className="content-page projects-page">
     <PageHeading index="02" eyebrow="Selected work" title="Projects that taught me to own the outcome" intro="The work I value most begins with an unclear problem and ends with something real people can use." />
     <div className="project-list">
-      <Project index="01" title="Academy Alef" duration="2 months" summary="An educational bot platform for Iranian students, built independently from the first dataset to two deployed messaging services." what="I gathered and structured the educational data, designed every conversation flow, wrote the complete Python codebase, and delivered Telegram and Bale bots. Students can estimate Konkur rank and educational score, calculate weighted GPA, analyze subject percentages, and evaluate mock-exam results." how="I translated educational rules and datasets into structured calculation algorithms, then connected them to simple bot interfaces. The Telegram service runs as a cloud background worker, while Bale uses its messaging API; deployment configuration keeps every credential securely in environment variables." tags={['Python', 'Telegram', 'Bale', 'Data algorithms', 'Cloud deployment']} href="https://github.com/BazgirDev/rank-bot" />
-      <Project dark index="02" title="KeeshMaaT" duration="In progress · 2+ months" summary="A full-stack online chess platform where competitive play, training, analysis, and player progress live in one responsive experience." what="I am building passwordless accounts, rated matchmaking, friend challenges, Bullet, Blitz and Rapid games, reconnection, profiles, ratings, achievements, puzzles, tournaments, spectating, game history, and Stockfish-powered post-game analysis." how="I designed a server-authoritative Go backend that validates moves, clocks, results, and rating changes over WebSockets. React, TypeScript, and Vite power the PWA; PostgreSQL stores durable data, Redis coordinates live state, and Docker with NGINX provides a consistent deployment environment." tags={['React', 'TypeScript', 'Go', 'WebSockets', 'PostgreSQL', 'Redis', 'Stockfish', 'Docker']} href="https://github.com/BazgirDev/KeeshMaaT-showcase" />
+      <Project index="01" title="Vajeh / واژه" duration="Playable MVP"
+        summary="A Persian word guessing game built around a right-to-left interface, short puzzles, and offline practice."
+        what="I built categorized puzzles with four difficulty levels, a Persian keyboard, feedback for every guess, and word definitions after play. The practice pack contains more than 1,300 curated words."
+        how="The Next.js App Router serves the interface. A TypeScript game engine normalizes Persian letters and evaluates guesses, a bundled practice pack supplies puzzles, and local browser storage preserves progress. A service worker supports offline play after the first production visit."
+        tags={['Next.js', 'TypeScript', 'React', 'PWA', 'Vazirmatn']}
+        gallery />
+      <Project index="02" title="Academy Alef" duration="Education"
+        summary="A Telegram bot that helps Iranian students estimate exam results, explore admissions outcomes, and request counseling."
+        what="I updated the Konkur rank estimator and used historical admission cutoffs to suggest fields and universities by rank and region. I added specialist consultation preregistration, referral tracking, and daily activity summaries for administrators."
+        how="I built the current Telegram service with Node.js and Telegraf. Vercel webhooks handle incoming updates and Neon PostgreSQL stores conversation state, referrals, and consultation requests. The bot checks channel membership before granting access."
+        tags={['Node.js', 'Telegraf', 'Telegram', 'Vercel', 'PostgreSQL']} href="https://github.com/BazgirDev/rank-bot" />
+      <Project index="03" title="BotOrder.ir" duration="Web and messaging"
+        summary="A Persian website for businesses to explore Telegram and Bale bot services and submit a project brief."
+        what="I built the service pages, pricing and process guides, and an inquiry form. I connected the website to the Telegram admin inbox so incoming briefs can be reviewed and answered from the bot."
+        how="I built the right-to-left site with Next.js and Vazirmatn. The form saves inquiries to Neon PostgreSQL before notifying the Telegram admin, so a failed notification does not discard the request."
+        tags={['Next.js', 'React', 'Neon', 'Telegram API', 'RTL']} href="https://botorder.ir" website />
+      <Project dark index="04" title="KeeshMaaT" duration="In progress · 2+ months" summary="A full-stack online chess platform where competitive play, training, analysis, and player progress live in one responsive experience." what="I am building passwordless accounts, rated matchmaking, friend challenges, Bullet, Blitz and Rapid games, reconnection, profiles, ratings, achievements, puzzles, tournaments, spectating, game history, and Stockfish-powered post-game analysis." how="I designed a server-authoritative Go backend that validates moves, clocks, results, and rating changes over WebSockets. React, TypeScript, and Vite power the PWA; PostgreSQL stores durable data, Redis coordinates live state, and Docker with NGINX provides a consistent deployment environment." tags={['React', 'TypeScript', 'Go', 'WebSockets', 'PostgreSQL', 'Redis', 'Stockfish', 'Docker']} href="https://github.com/BazgirDev/KeeshMaaT-showcase" />
     </div>
   </section>
 }
 
-function Project({ index, title, duration, summary, what, how, tags, href, dark = false }: { index: string; title: string; duration: string; summary: string; what: string; how: string; tags: string[]; href: string; dark?: boolean }) {
+function Project({ index, title, duration, summary, what, how, tags, href, dark = false, gallery = false, website = false }: { index: string; title: string; duration: string; summary: string; what: string; how: string; tags: string[]; href?: string; dark?: boolean; gallery?: boolean; website?: boolean }) {
   return <article className={`project-card clay-card ${dark ? 'project-card-dark' : ''}`}>
     <div className="project-topline"><span className="project-index">{index}</span><span className="duration">{duration}</span></div><h2>{title}</h2><p className="project-summary">{summary}</p>
+    {gallery && <div className="project-gallery">
+      {[
+        { file: 'home', title: 'Home', alt: 'Vajeh home screen in Persian' },
+        { file: 'setup', title: 'Puzzle setup', alt: 'Category and difficulty options in Vajeh' },
+        { file: 'puzzle', title: 'Puzzle in play', alt: 'Vajeh puzzle board and Persian keyboard' },
+      ].map(({ file, title, alt }) => <figure key={file}>
+        <a href={`/projects/vajeh/${file}.png`} target="_blank" rel="noreferrer" aria-label={`Open Vajeh screenshot: ${title}`}>
+          <img src={`/projects/vajeh/${file}.png`} alt={alt} width="430" height="900" loading="lazy" />
+        </a>
+        <figcaption>{title}</figcaption>
+      </figure>)}
+    </div>}
     <div className="project-columns"><div><h3>What I did</h3><p>{what}</p></div><div><h3>How I did it</h3><p>{how}</p></div></div>
-    <div className="project-footer"><div className="tag-row">{tags.map((tag) => <span key={tag}>{tag}</span>)}</div><a className="project-link" href={href} target="_blank" rel="noreferrer"><Icon name="github" size={20} />View on GitHub<Icon name="arrow" size={18} /></a></div>
+    <div className="project-footer"><div className="tag-row">{tags.map((tag) => <span key={tag}>{tag}</span>)}</div>{href && <a className="project-link" href={href} target="_blank" rel="noreferrer"><Icon name={website ? "code" : "github"} size={20} />{website ? "Visit BotOrder.ir" : "View on GitHub"}<Icon name="arrow" size={18} /></a>}</div>
   </article>
 }
 
