@@ -75,8 +75,8 @@ function Shell({ children }: { children: ReactNode }) {
 function HomePage() {
   return <section className="home-page">
     <div className="hero-copy delayed-reveal">
-      <p className="eyebrow">Junior frontend designer and developer</p>
-      <h1>Why should you hire me among all these frontend developers<span className="question-mark" aria-label="question mark">?</span></h1>
+      <p className="eyebrow">Junior developer</p>
+      <h1>What’s my difference with these other developers<span className="question-mark" aria-label="question mark">?</span></h1>
     </div>
     <div className="crowd-stage" aria-label="Animated crowd illustration"><CrowdCanvas src="/images/peeps/all-peeps.png" rows={15} cols={7} /><div className="crowd-fade" /></div>
     <div className="home-footer delayed-reveal"><span>Based in Iran</span><Link to="/projects">Explore my projects<Icon name="arrow" size={18} /></Link></div>
@@ -88,16 +88,22 @@ function PageHeading({ index, eyebrow, title, intro }: { index: string; eyebrow:
 }
 
 const timeline = [
-  { period: 'Foundation', title: 'C and Java', body: 'I started close to the fundamentals: object-oriented programming, algorithms, and the habit of breaking a hard problem into smaller, clear steps.' },
-  { period: 'Mobile', title: 'Flutter and Kotlin', body: 'Wanting to create real applications pulled me toward mobile development. It taught me to think about interfaces as products people actually use.' },
-  { period: 'The shift', title: 'PWA, CRA and Vite', body: 'Discovering progressive web apps and modern frontend tooling showed me that the web could deliver the kind of app experiences I wanted to build.' },
-  { period: 'Now', title: 'HTML, CSS, Tailwind, JavaScript and React', body: 'I built up the frontend stack layer by layer, then moved into React to create maintainable interfaces from reusable components.' },
+  { period: 'Foundation', title: 'Java and C', body: 'I started with Java and C to learn programming fundamentals, algorithms, and object-oriented design.' },
+  { period: 'Web', title: 'JavaScript, React, and Next.js', body: 'I moved from JavaScript to React interfaces, then used Next.js to learn how pages and server routes fit together.' },
+  { period: 'First bot', title: 'Python and Telegram', body: 'I built a small Telegram bot in Python that received updates through long polling.' },
+  { period: 'Serverless projects', title: 'Next.js and Node.js', body: 'I used JavaScript and Node.js for webhook handlers and Next.js for web apps and API routes, with serverless functions handling requests.' },
+  { period: 'Now', title: 'Next.js and system design', body: 'I’m practicing API design, data modeling, authentication, and how to organize services and handle failures.' },
 ]
 
 function AboutPage() {
   return <section className="content-page about-page">
-    <PageHeading index="01" eyebrow="About me" title="My path into development" intro="I came to programming because I like creating applications. Curiosity started the path; building real things keeps me on it." />
-    <div className="timeline">{timeline.map((item, index) => <article className="timeline-item clay-card" key={item.title}><div className="timeline-marker"><span>{String(index + 1).padStart(2, '0')}</span></div><div><p className="card-label">{item.period}</p><h2>{item.title}</h2><p>{item.body}</p></div></article>)}</div>
+    <PageHeading index="01" eyebrow="About me" title="My path into development" intro="I’m a junior developer with a backend focus. My project stack includes Node.js, Python, Next.js API routes, PostgreSQL, and serverless functions. I also work with JavaScript and React when a project needs an interface." />
+    <ol className="timeline roadmap" aria-label="My development roadmap">
+      {timeline.map((item, index) => <li className="timeline-item clay-card" key={item.title} style={{ '--step': index } as CSSProperties}>
+        <div className="timeline-marker" aria-hidden="true"><span>{String(index + 1).padStart(2, '0')}</span></div>
+        <div><p className="card-label">{item.period}</p><h2>{item.title}</h2><p>{item.body}</p></div>
+      </li>)}
+    </ol>
     <blockquote className="philosophy"><span className="quote-mark">“</span><div><strong>I learn by building.</strong><p>I would rather jump into the water and learn to swim than stay on the shore with theory and tiny exercises. I solve what I do not know and turn ideas into working products.</p></div></blockquote>
   </section>
 }
@@ -124,6 +130,13 @@ function ProjectsPage() {
         tags={['Next.js', 'React', 'Neon', 'Telegram API', 'RTL']} href="https://botorder.ir" website />
       <Project dark index="04" title="KeeshMaaT" duration="In progress · 2+ months" summary="A full-stack online chess platform where competitive play, training, analysis, and player progress live in one responsive experience." what="I am building passwordless accounts, rated matchmaking, friend challenges, Bullet, Blitz and Rapid games, reconnection, profiles, ratings, achievements, puzzles, tournaments, spectating, game history, and Stockfish-powered post-game analysis." how="I designed a server-authoritative Go backend that validates moves, clocks, results, and rating changes over WebSockets. React, TypeScript, and Vite power the PWA; PostgreSQL stores durable data, Redis coordinates live state, and Docker with NGINX provides a consistent deployment environment." tags={['React', 'TypeScript', 'Go', 'WebSockets', 'PostgreSQL', 'Redis', 'Stockfish', 'Docker']} href="https://github.com/BazgirDev/KeeshMaaT-showcase" />
     </div>
+    <figure className="serverless-flow clay-card">
+      <figcaption>Serverless request flow</figcaption>
+      <ol aria-label="How a serverless request moves through my projects">
+        {['Browser or Telegram', 'Next.js route or webhook', 'Node.js function (JavaScript)', 'PostgreSQL / Neon'].map((step, index) => <li key={step}>{index > 0 && <Icon name="arrow" size={18} />}{step}</li>)}
+      </ol>
+      <p>For example, BotOrder stores form submissions in Neon, and Academy Alef receives Telegram updates through a webhook.</p>
+    </figure>
   </section>
 }
 
@@ -148,19 +161,36 @@ function Project({ index, title, duration, summary, what, how, tags, href, dark 
 }
 
 const books = [
-  { number: '01', title: 'Seriously Good Software', author: 'Marco Faella', note: 'Reading code through the lenses of correctness, robustness, readability, and performance.' },
-  { number: '02', title: 'Algorithmic Thinking', author: 'Daniel Zingaro', note: 'Strengthening the way I recognize patterns, choose data structures, and reason about solutions.' },
+  { title: 'Seriously Good Software', author: 'Marco Faella', status: 'Reading', href: 'https://www.manning.com/books/seriously-good-software' },
+  { title: 'Algorithmic Thinking', author: 'Daniel Zingaro', status: '60% read', progress: 60, href: 'https://nostarch.com/algorithmic-thinking-2nd-edition/' },
+  { title: 'Building Applications with AI Agents', author: 'Michael Albada · O’Reilly', status: 'Reading', href: 'https://www.oreilly.com/library/view/building-applications-with/9781098176495/' },
+  { title: 'Fundamentals of Software Engineering', author: 'Nathaniel Schutta and Dan Vega · O’Reilly', status: 'Reading', href: 'https://www.oreilly.com/library/view/fundamentals-of-software/9781098143220/' },
 ]
 
 function Book({ book }: { book: (typeof books)[number] }) {
-  return <article className="book-group"><div className="book-cover"><div className="book-spine"><span>{book.number}</span></div><div className="book-face"><Icon name="book" size={30} /><span className="book-kicker">Currently reading</span><h2>{book.title}</h2><span className="book-author">{book.author}</span></div></div><p>{book.note}</p></article>
+  return <article className="book-group">
+    <a className="book-cover" href={book.href} target="_blank" rel="noreferrer" aria-label={`Read about ${book.title} on the publisher’s site`}>
+      <div className="book-spine" aria-hidden="true" />
+      <div className="book-face">
+        <Icon name="book" size={25} />
+        <h2>{book.title}</h2>
+        <span className="book-author">{book.author}</span>
+        <span className="book-kicker">{book.status}</span>
+        {book.progress !== undefined && <progress max={100} value={book.progress} aria-label={`${book.title} reading progress`} />}
+      </div>
+    </a>
+  </article>
 }
 
 function NowPage() {
   return <section className="content-page now-page">
-    <PageHeading index="03" eyebrow="Right now" title="Reading broadly, building deliberately" intro="My current focus is making my fundamentals stronger while expanding from React into the frameworks around it." />
-    <div className="bookshelf">{books.map((book) => <Book book={book} key={book.title} />)}<div className="shelf-line" aria-hidden="true" /></div>
-    <div className="learning-card clay-card"><div className="learning-icon"><Icon name="code" size={30} /></div><div><p className="card-label">Learning next</p><h2>Nest, Next, and the wider frontend ecosystem</h2><p>I am exploring how modern frontend frameworks make different tradeoffs, while learning NestJS to understand the backend architecture that supports strong product interfaces.</p></div><div className="learning-tags"><span>NestJS</span><span>Next.js</span><span>Frontend frameworks</span></div></div>
+    <PageHeading index="03" eyebrow="Right now" title="What I’m reading and learning" intro="I’m reading about algorithms, software engineering, and AI agents while practicing system design in Next.js." />
+    <div className="bookshelf" aria-label="Reading library">
+      {[books.slice(0, 2), books.slice(2)].map((row) => <div className="shelf-row" key={row[0].title}>
+        {row.map((book) => <Book book={book} key={book.title} />)}
+      </div>)}
+    </div>
+    <div className="learning-card clay-card"><div className="learning-icon"><Icon name="code" size={30} /></div><div><p className="card-label">Learning now</p><h2>Next.js and system design</h2><p>I’m practicing how to design APIs, model data, handle authentication, and plan for failures.</p></div><div className="learning-tags"><span>Next.js</span><span>API design</span><span>Data modeling</span></div></div>
   </section>
 }
 
@@ -174,7 +204,7 @@ function ContactPage() {
   return <section className="content-page contact-page">
     <PageHeading index="04" eyebrow="Contact me" title="Let’s build something useful" intro="I am looking for a team where I can contribute, learn quickly, and take responsibility for real product work." />
     <div className="contact-grid">{contacts.map((contact) => <a className="contact-card clay-card" href={contact.href} target={contact.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" key={contact.label}><div className="contact-icon"><Icon name={contact.icon} size={28} /></div><div><span>{contact.label}</span><h2>{contact.value}</h2></div><Icon name="arrow" size={22} /></a>)}</div>
-    <div className="availability"><span className="status-dot" /><p>Available for junior frontend opportunities and collaborative product work.</p></div>
+    <div className="availability"><span className="status-dot" /><p>Available for junior developer opportunities and collaborative product work.</p></div>
   </section>
 }
 
