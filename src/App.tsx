@@ -81,9 +81,9 @@ function Shell({ children, toggleLanguage }: { children: ReactNode; toggleLangua
   const fa = useContext(PersianContext)
   const location = useLocation()
   return <div className="site-shell">
-    <header className="site-header"><Brand /><div className="header-controls"><button type="button" className="language-toggle clay-button" lang={fa ? "en" : "fa"} onClick={toggleLanguage} aria-label={fa ? "Switch to English" : "تغییر زبان به فارسی"}>{fa ? "English" : "فارسی"}</button><Menu /></div></header>
+    <header className="site-header"><Brand /><div className="header-controls"><button type="button" className="language-toggle clay-button" lang={fa ? "en" : "fa"} onClick={toggleLanguage} aria-label={fa ? "Switch to English" : "تغییر زبان به فارسی"}>{fa ? "English" : "فارسی"}</button><Menu key={location.pathname === "/" ? (fa ? "home-fa" : "home-en") : "inner"} /></div></header>
     <div className="site-grid" aria-hidden="true" />
-    <main key={location.pathname} className="page-enter">{children}</main>
+    <main key={location.pathname === "/" ? (fa ? "home-fa" : "home-en") : location.pathname} className="page-enter">{children}</main>
   </div>
 }
 
@@ -91,7 +91,7 @@ function HomePage() {
   const t = useText()
   return <section className="home-page">
     <div className="hero-copy delayed-reveal">
-      <p className="eyebrow">{t("Junior developer", "توسعه‌دهندهٔ جونیور")}</p>
+      <p className="eyebrow">{t("Junior developer", "برنامه‌نویس جونیور")}</p>
       <h1>{t("What’s my difference with these other developers", "چه فرقی با این توسعه‌دهنده‌ها دارم")}<span className="question-mark" aria-label={t("question mark", "علامت سؤال")}>{t("?", "؟")}</span></h1>
     </div>
     <div className="crowd-stage" aria-label={t("Animated crowd illustration", "تصویر متحرک جمعیت")}><CrowdCanvas src="/images/peeps/all-peeps.png" rows={15} cols={7} /><div className="crowd-fade" /></div>
