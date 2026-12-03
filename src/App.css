@@ -271,3 +271,27 @@
   .project-box-trigger > svg { grid-column: 2; width: 15px; }
   .project-box-content .project-gallery { grid-template-columns: 1fr; }
 }
+
+.project-box-trigger { width: 100%; padding: 0; border: 0; color: inherit; background: none; text-align: start; }
+.project-dialog { position: fixed; inset: 0; margin: auto; width: 80vw; height: 80dvh; max-width: 1050px; max-height: 80dvh; padding: 0; border: 0; border-radius: 22px; background: transparent; color: var(--ink); overflow: visible; }
+.project-dialog::backdrop { background: rgb(17 17 15 / .68); }
+.project-dialog[open] { animation: project-dialog-in .22s ease-out both; }
+@keyframes project-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+body:has(.project-dialog[open]) { overflow: hidden; }
+.project-dialog-surface { height: 100%; overflow: auto; overscroll-behavior: contain; border-radius: inherit; background: var(--paper); }
+.project-dialog-header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: clamp(16px, 4vw, 32px); background: var(--paper); border-bottom: 1px solid var(--line); }
+.project-dialog-close { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; padding: 0; border-radius: 12px; color: var(--ink); cursor: pointer; }
+.compact-page .project-dialog h2 { margin: 0; }
+.project-dialog .project-box-content { margin: 0; padding: clamp(16px, 4vw, 32px); border: 0; animation: none; }
+.project-dialog .project-box-content .project-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.project-card-dark .project-dialog :is(.project-summary, .project-columns p) { color: var(--muted); }
+.project-card-dark .project-dialog .project-link:hover { color: var(--paper); background: var(--ink); }
+@media (max-width: 600px) {
+  .project-dialog { width: 92vw; border-radius: 17px; }
+  .project-dialog .project-box-content .project-columns { grid-template-columns: 1fr; }
+  .project-dialog .project-box-content .project-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-dialog[open] { animation: none; }
+}

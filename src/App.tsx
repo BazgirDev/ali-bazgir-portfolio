@@ -184,14 +184,25 @@ function ProjectsPage() {
 
 function Project({ index, title, duration, summary, what, how, tags, href, dark = false, gallery = false, website = false }: { index: string; title: string; duration: string; summary: string; what: string; how: string; tags: string[]; href?: string; dark?: boolean; gallery?: boolean; website?: boolean }) {
   const t = useText()
+  const dialog = useRef<HTMLDialogElement>(null)
   const [label, description, contribution, implementation] = persianProjects[Number(index) - 1]
-  return <details className={`project-card project-box clay-card ${dark ? 'project-card-dark' : ''}`}>
-    <summary className="project-box-trigger">
+  return <article className={`project-card project-box clay-card ${dark ? 'project-card-dark' : ''}`}>
+    <button type="button" className="project-box-trigger" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
       <span className="project-stamp" aria-hidden="true">{index === "04" ? "♞" : <Icon name={index === "01" ? "book" : index === "02" ? "contact" : "projects"} size={27} />}</span>
       <span className="project-box-name"><span className="duration">{t(duration, label)}</span><strong>{title}</strong></span>
       <Icon name="arrow" size={18} />
-    </summary>
-    <div className="project-box-content">
+    </button>
+    <dialog ref={dialog} className="project-dialog" aria-labelledby={`project-title-${index}`} onClick={event => {
+      if (event.target === event.currentTarget) dialog.current?.close()
+    }}>
+      <div className="project-dialog-surface">
+        <header className="project-dialog-header">
+          <div><p className="card-label">{t(duration, label)}</p><h2 id={`project-title-${index}`}>{title}</h2></div>
+          <button type="button" className="project-dialog-close clay-button" autoFocus aria-label={t("Close project", "بستن پروژه")} onClick={() => dialog.current?.close()}>
+            <svg viewBox="0 0 24 24" className="icon" width="22" height="22" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <div className="project-box-content">
     <p className="project-summary">{t(summary, description)}</p>
     <TechnologyList names={tags} />
     {gallery && <div className="project-gallery">
@@ -208,8 +219,10 @@ function Project({ index, title, duration, summary, what, how, tags, href, dark 
     </div>}
     <div className="project-columns"><div><h3>{t("What I did", "چه ساختم")}</h3><p>{t(what, contribution)}</p></div><div><h3>{t("How I did it", "روش پیاده‌سازی")}</h3><p>{t(how, implementation)}</p></div></div>
     <div className="project-footer">{href && <a className="project-link" href={href} target="_blank" rel="noreferrer"><Icon name={website ? "code" : "github"} size={20} />{website ? t("Visit BotOrder.ir", "بازدید از بات‌اوردر") : t("View on GitHub", "دیدن در گیت‌هاب")}<Icon name="arrow" size={18} /></a>}</div>
-    </div>
-  </details>
+        </div>
+      </div>
+    </dialog>
+  </article>
 }
 
 const books = [
