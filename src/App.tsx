@@ -64,7 +64,7 @@ function Menu() {
     return () => { window.removeEventListener('keydown', escape); window.removeEventListener('pointerdown', outside) }
   }, [])
 
-  return <div className={`menu-wrap ${location.pathname === "/" ? "delayed-reveal" : "menu-ready"} ${open ? 'is-open' : ''}`} ref={panelRef}>
+  return <div className={`menu-wrap menu-ready ${open ? 'is-open' : ''}`} ref={panelRef}>
     <button className="menu-button clay-button" type="button" aria-label={open ? t("Close navigation", "بستن منو") : t("Open navigation", "باز کردن منو")} aria-expanded={open} aria-controls="primary-navigation" onClick={() => setOpen((value) => !value)}>
       <svg viewBox="0 0 32 32" aria-hidden="true"><path className="menu-line line-one" d="M7 10h18" /><path className="menu-line line-two" d="M7 16h18" /><path className="menu-line line-three" d="M7 22h18" /></svg>
     </button>
@@ -81,7 +81,7 @@ function Shell({ children, toggleLanguage }: { children: ReactNode; toggleLangua
   const fa = useContext(PersianContext)
   const location = useLocation()
   return <div className="site-shell">
-    <header className="site-header"><Brand /><div className="header-controls"><button type="button" className="language-toggle clay-button" lang={fa ? "en" : "fa"} onClick={toggleLanguage} aria-label={fa ? "Switch to English" : "تغییر زبان به فارسی"}>{fa ? "English" : "فارسی"}</button><Menu key={location.pathname === "/" ? (fa ? "home-fa" : "home-en") : "inner"} /></div></header>
+    <header className="site-header"><Brand /><div key={location.pathname === "/" ? (fa ? "home-fa" : "home-en") : "inner"} className={`header-controls ${location.pathname === "/" ? "delayed-reveal" : ""}`}><button type="button" className="language-toggle clay-button" lang={fa ? "en" : "fa"} onClick={toggleLanguage} aria-label={fa ? "Switch to English" : "تغییر زبان به فارسی"}>{fa ? "English" : "فارسی"}</button><Menu /></div></header>
     <div className="site-grid" aria-hidden="true" />
     <main key={location.pathname === "/" ? (fa ? "home-fa" : "home-en") : location.pathname} className="page-enter">{children}</main>
   </div>
@@ -92,7 +92,7 @@ function HomePage() {
   return <section className="home-page">
     <div className="hero-copy delayed-reveal">
       <p className="eyebrow">{t("Junior developer", "برنامه‌نویس جونیور")}</p>
-      <h1>{t("What’s my difference with these other developers", "چه فرقی با این توسعه‌دهنده‌ها دارم")}<span className="question-mark" aria-label={t("question mark", "علامت سؤال")}>{t("?", "؟")}</span></h1>
+      <h1>{t("What’s my difference with these other developers", "چه فرقی با این برنامه‌نویس‌ها دارم")}<span className="question-mark" aria-label={t("question mark", "علامت سؤال")}>{t("?", "؟")}</span></h1>
     </div>
     <div className="crowd-stage" aria-label={t("Animated crowd illustration", "تصویر متحرک جمعیت")}><CrowdCanvas src="/images/peeps/all-peeps.png" rows={15} cols={7} /><div className="crowd-fade" /></div>
     <div className="home-footer delayed-reveal"><span>{t("Based in Iran", "ایران")}</span><Link to="/projects">{t("Explore my projects", "دیدن پروژه‌ها")}<Icon name="arrow" size={18} /></Link></div>
@@ -247,7 +247,7 @@ function App() {
   useEffect(() => {
     document.documentElement.lang = fa ? 'fa' : 'en'
     document.documentElement.dir = fa ? 'rtl' : 'ltr'
-    document.title = fa ? 'علی بازگیر — توسعه‌دهندهٔ جونیور' : 'Ali Bazgir — Junior Developer'
+    document.title = fa ? 'علی بازگیر — برنامه‌نویس جونیور' : 'Ali Bazgir — Junior Developer'
     localStorage.setItem('portfolio-language', fa ? 'fa' : 'en')
   }, [fa])
   return <PersianContext.Provider value={fa}><BrowserRouter><Shell toggleLanguage={() => setFa(value => !value)}><Routes><Route path="/" element={<HomePage />} /><Route path="/about" element={<AboutPage />} /><Route path="/projects" element={<ProjectsPage />} /><Route path="/now" element={<NowPage />} /><Route path="/contact" element={<ContactPage />} /><Route path="*" element={<NotFoundPage />} /></Routes></Shell></BrowserRouter></PersianContext.Provider>
